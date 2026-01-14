@@ -24,7 +24,7 @@ struct SpriteAtlas {
     return r;
   }
 
-  // Use SOMENTE se o atlas ficar invertido no eixo Y.
+  
   UVRect uvFromPixels_FlipV(uint32_t x, uint32_t y, uint32_t w, uint32_t h) const {
     const float invW = (W > 0) ? (1.0f / (float)W) : 1.0f;
     const float invH = (H > 0) ? (1.0f / (float)H) : 1.0f;

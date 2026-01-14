@@ -4,8 +4,7 @@
 #include <string_view>
 #include <vector>
 
-enum class CardType : uint8_t
-{
+enum class CardType : uint8_t {
   Duke = 0,
   Assassin,
   Captain,
@@ -14,88 +13,75 @@ enum class CardType : uint8_t
   COUNT
 };
 
-struct Card
-{
+struct Card {
   CardType type = CardType::Duke;
   bool alive = true;
 };
 
-struct Player
-{
+struct Player {
   std::array<Card, 2> cards{};
   int coins = 2;
   bool alive = true;
 };
 
-enum class Phase : uint8_t
-{
+enum class Phase : uint8_t {
   TurnStart = 0,
   WaitingAction,
   WaitingBlock,
   WaitingChallenge,
   RevealCard,
   Resolving,
-  ExchangeSelection,  // Ambassador escolhendo cartas
+  ExchangeSelection,
   GameOver
 };
 
-enum class ActionType : uint8_t
-{
+enum class ActionType : uint8_t {
   Income = 0,
   ForeignAid,
   Coup,
-  Tax,          // Duke: +3 coins
-  Assassinate,  // Assassin: 3 coins, kill target
-  Steal,        // Captain: steal up to 2 coins from target
-  Exchange      // Ambassador: swap cards with deck
+  Tax,
+  Assassinate,
+  Steal,
+  Exchange
 };
 
-struct PendingAction
-{
+struct PendingAction {
   ActionType type = ActionType::Income;
   int actor = -1;
-  int target = -1;  // -1 se não tem alvo
+  int target = -1;
   bool blocked = false;
-  int blocker = -1;  // -1 se não foi bloqueado
+  int blocker = -1;
   bool challenged = false;
-  int challenger = -1;  // -1 se não foi desafiado
-  bool challengeToBlock = false;  // true se desafio é ao bloqueio
-  CardType blockingCardClaimed = CardType::COUNT;  // qual carta o bloqueador clamou ter
+  int challenger = -1;
+  bool challengeToBlock = false;
+  CardType blockingCardClaimed = CardType::COUNT;
 };
 
-struct GameState
-{
+struct GameState {
   std::vector<Player> players;
-  int current = 0; // player da vez
-  int local = 0;   // player humano
+  int current = 0;
+  int local = 0;
   Phase phase = Phase::TurnStart;
 
-  uint32_t seed = 0x12345678u; // RNG simples determinístico
+  uint32_t seed = 0x12345678u;
 
-  // Baralho da Corte
   std::vector<CardType> deck;
 
-  // Estado da máquina de estados
   PendingAction pending{};
-  int waitingForPlayer = -1;  // qual jogador deve decidir agora
-  int revealedPlayer = -1;     // jogador revelando carta (para RevealCard)
-  int revealedCardIndex = -1;  // índice da carta revelada
-  
-  // Reveal Timer (para feedback visual)
+  int waitingForPlayer = -1;
+  int revealedPlayer = -1;
+  int revealedCardIndex = -1;
+
   float revealTimer = 0.0f;
   const float revealDuration = 5.0f;
   CardType lastRevealedCard = CardType::COUNT;
 
-  // Histórico de ações
   std::vector<std::string> history;
 };
 
-// --------------------------
-// API (pura: sem Vulkan, sem Window)
-// --------------------------
-void initNewGame(GameState &s, int numPlayers, uint32_t seed, int localPlayer = 0);
+void initNewGame(GameState &s, int numPlayers, uint32_t seed,
+                 int localPlayer = 0);
 
-// Deck Management
 void initDeck(GameState &s);
 void shuffleDeck(GameState &s);
 CardType drawCard(GameState &s);
@@ -105,23 +91,17 @@ bool isPlayerAlive(const GameState &s, int idx);
 int aliveCount(const GameState &s);
 int nextAlivePlayer(const GameState &s, int fromIdx);
 
-// Avança para o próximo jogador vivo e ajusta phase.
 void advanceTurn(GameState &s);
 
-// “Perder influência”: mata uma carta (0/1), atualiza alive e pode encerrar jogo.
 bool loseInfluence(GameState &s, int playerIdx, int cardIndex);
 
-// Ações básicas (sem desafio/blefe por enquanto)
 bool applyAction(GameState &s, ActionType a, int actorIdx);
 
-// Coup com alvo explícito (UI)
 bool applyCoup(GameState &s, int actorIdx, int targetIdx);
 
-// Bot simples (para pular turnos rápido)
 void botPlayTurn(GameState &s);
 void botHandleRevealCard(GameState &s);
 
-// Máquina de Estados - Transições
 bool startAction(GameState &s, ActionType a, int actorIdx, int targetIdx = -1);
 bool blockAction(GameState &s, int blockerIdx, CardType blockingCard);
 bool challengeAction(GameState &s, int challengerIdx);
@@ -129,23 +109,18 @@ bool challengeBlock(GameState &s, int challengerIdx);
 bool resolveAction(GameState &s);
 void nextPhase(GameState &s);
 
-// Helper para bloqueios
 std::vector<CardType> getBlockingCards(ActionType a);
 
-// Máquina de Estados - Validação
 bool canBlock(const GameState &s, int playerIdx);
 bool canChallenge(const GameState &s, int playerIdx);
 std::vector<int> getValidBlockers(const GameState &s);
 std::vector<int> getValidChallengers(const GameState &s);
 
-// Máquina de Estados - Resolução
 bool resolveChallenge(GameState &s, bool challengerWon);
 bool applyActionEffect(GameState &s);
 
-// Histórico
 void pushHistory(GameState &s, const std::string &msg);
 
-// Utils
 std::string_view cardTypeName(CardType t);
 std::string_view actionName(ActionType a);
 std::string_view phaseName(Phase p);

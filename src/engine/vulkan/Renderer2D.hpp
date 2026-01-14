@@ -1,7 +1,7 @@
 #pragma once
-#include <vulkan/vulkan.h>
-#include <vector>
 #include <cstdint>
+#include <vector>
+#include <vulkan/vulkan.h>
 
 struct VulkanContext;
 struct Texture2D;
@@ -18,18 +18,19 @@ struct SpriteDraw {
 };
 
 struct Renderer2D {
-  void init(VulkanContext& vk, VkSurfaceKHR surface, uint32_t width, uint32_t height);
-  void shutdown(VulkanContext& vk);
+  void init(VulkanContext &vk, VkSurfaceKHR surface, uint32_t width,
+            uint32_t height);
+  void shutdown(VulkanContext &vk);
 
-  void resize(VulkanContext& vk, uint32_t width, uint32_t height);
+  void resize(VulkanContext &vk, uint32_t width, uint32_t height);
 
-  bool beginFrame(VulkanContext& vk, uint32_t fbW, uint32_t fbH);
+  bool beginFrame(VulkanContext &vk, uint32_t fbW, uint32_t fbH);
 
-  void drawSprite(VulkanContext& vk, const Texture2D& tex, const SpriteDraw& d);
+  void drawSprite(VulkanContext &vk, const Texture2D &tex, const SpriteDraw &d);
 
-  void submit(const Texture2D& tex, const SpriteDraw& d);
+  void submit(const Texture2D &tex, const SpriteDraw &d);
 
-  bool endFrame(VulkanContext& vk, uint32_t fbW, uint32_t fbH);
+  bool endFrame(VulkanContext &vk, uint32_t fbW, uint32_t fbH);
 
 private:
   VkSurfaceKHR m_surface = VK_NULL_HANDLE;
@@ -61,33 +62,36 @@ private:
 
   VkBuffer m_ibo = VK_NULL_HANDLE;
   VkDeviceMemory m_iboMem = VK_NULL_HANDLE;
-  void* m_iboMapped = nullptr;
+  void *m_iboMapped = nullptr;
   uint32_t m_maxInstances = 2048;
 
   VkDescriptorPool m_descPool = VK_NULL_HANDLE;
-  struct CachedSet { const Texture2D* tex; VkDescriptorSet set; };
+  struct CachedSet {
+    const Texture2D *tex;
+    VkDescriptorSet set;
+  };
   std::vector<CachedSet> m_cache;
 
   struct Batch {
-    const Texture2D* tex = nullptr;
+    const Texture2D *tex = nullptr;
     uint32_t first = 0;
     uint32_t count = 0;
   };
   std::vector<Batch> m_batches;
   uint32_t m_instanceCount = 0;
 
-  void createSwap(VulkanContext& vk, uint32_t width, uint32_t height);
-  void destroySwap(VulkanContext& vk);
+  void createSwap(VulkanContext &vk, uint32_t width, uint32_t height);
+  void destroySwap(VulkanContext &vk);
 
-  void createRenderPass(VulkanContext& vk);
-  void createCommandPool(VulkanContext& vk);
-  void createSync(VulkanContext& vk);
+  void createRenderPass(VulkanContext &vk);
+  void createCommandPool(VulkanContext &vk);
+  void createSync(VulkanContext &vk);
 
-  void recreateFramebuffersAndCmds(VulkanContext& vk);
+  void recreateFramebuffersAndCmds(VulkanContext &vk);
 
-  void createPipeline(VulkanContext& vk);
-  void createQuad(VulkanContext& vk);
-  void createInstanceBuffer(VulkanContext& vk);
+  void createPipeline(VulkanContext &vk);
+  void createQuad(VulkanContext &vk);
+  void createInstanceBuffer(VulkanContext &vk);
 
-  VkDescriptorSet getOrCreateSet(VulkanContext& vk, const Texture2D& tex);
+  VkDescriptorSet getOrCreateSet(VulkanContext &vk, const Texture2D &tex);
 };

@@ -24,7 +24,7 @@ inline void write(Level lvl, const char* fmt, ...) {
   std::fprintf(stderr, "\n");
 }
 
-} // namespace coup_log
+} 
 
 #define LOGI(...) ::coup_log::write(::coup_log::Level::Info,  __VA_ARGS__)
 #define LOGW(...) ::coup_log::write(::coup_log::Level::Warn,  __VA_ARGS__)

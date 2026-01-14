@@ -103,6 +103,10 @@ void SceneCoup::updateUiLayout(float fbW, float fbH) {
   const float topPad = 18.0f;
   m_btnAuto = {topPad, H - topPad - 46.0f, 140.0f, 46.0f};
 
+  const float guideSize = 160.0f;
+  const float leftPad = 18.0f;
+  m_btnGuide = {leftPad, leftPad, guideSize, guideSize};
+
   m_historyRect = {16.0f, H - 400.0f, 320.0f, 180.0f};
 }
 
@@ -259,6 +263,11 @@ void SceneCoup::init(VulkanContext &vk) {
   ok &= m_btnPassTex.loadFromFile(vk, "assets/textures/buttons/buttonPass.png");
   LOGI("Decision buttons loaded");
 
+  ok &=
+      m_btnGuideTex.loadFromFile(vk, "assets/textures/buttons/buttonGuide.png");
+  ok &= m_guideTex.loadFromFile(vk, "assets/textures/ui/guide.png");
+  LOGI("Guide textures loaded");
+
   ok &= m_winTex.loadFromFile(vk, "assets/textures/ui/win.png");
   ok &= m_loseTex.loadFromFile(vk, "assets/textures/ui/lose.png");
   LOGI("End game textures loaded");
@@ -316,6 +325,9 @@ void SceneCoup::shutdown(VulkanContext &vk) {
 
   m_btnChallengeTex.destroy(vk);
   m_btnPassTex.destroy(vk);
+
+  m_btnGuideTex.destroy(vk);
+  m_guideTex.destroy(vk);
 
   m_winTex.destroy(vk);
   m_loseTex.destroy(vk);
@@ -585,11 +597,21 @@ void SceneCoup::update(Window &win, float dt) {
   m_hoverBlockCaptain = hit(m_btnBlockCaptain, mx, my);
   m_hoverBlockAmbassador = hit(m_btnBlockAmbassador, mx, my);
 
+  m_hoverGuide = hit(m_btnGuide, mx, my);
+
   for (int i = 0; i < 4; ++i) {
     m_hoverPlayer[(size_t)i] = hit(m_playerBox[(size_t)i], mx, my);
   }
 
+  if (m_showGuide && esc) {
+    m_showGuide = false;
+  }
+
   const bool clickL = win.mousePressed(GLFW_MOUSE_BUTTON_LEFT);
+
+  if (clickL && m_hoverGuide) {
+    m_showGuide = !m_showGuide;
+  }
 
   const bool keyUp = win.keyDown(GLFW_KEY_UP);
   const bool keyDown = win.keyDown(GLFW_KEY_DOWN);
@@ -1760,6 +1782,52 @@ void SceneCoup::render(Renderer2D &r2d, VulkanContext &vk, uint32_t fbW,
       drawBtnTex(m_btnBlockAmbassador, m_btnBlockAmbassadorTex,
                  m_hoverBlockAmbassador, true);
     }
+  }
+
+  if (texReady(m_btnGuideTex)) {
+    SpriteDraw d{};
+    d.x = m_btnGuide.x;
+    d.y = m_btnGuide.y;
+    d.w = m_btnGuide.w;
+    d.h = m_btnGuide.h;
+    d.rotRad = 0.0f;
+    d.r = m_hoverGuide ? 1.2f : 1.0f;
+    d.g = m_hoverGuide ? 1.2f : 1.0f;
+    d.b = m_hoverGuide ? 1.2f : 1.0f;
+    d.a = 1.0f;
+    r2d.submit(m_btnGuideTex, d);
+  }
+
+  if (m_showGuide && texReady(m_guideTex)) {
+
+    SpriteDraw overlay{};
+    overlay.x = 0.0f;
+    overlay.y = 0.0f;
+    overlay.w = W;
+    overlay.h = H;
+    overlay.rotRad = 0.0f;
+    overlay.r = 0.0f;
+    overlay.g = 0.0f;
+    overlay.b = 0.0f;
+    overlay.a = 0.85f;
+    r2d.submit(m_whiteTex, overlay);
+
+    float guideW = 1200.0f;
+    float guideH = 1600.0f;
+    float guideX = (W - guideW) * 0.5f;
+    float guideY = (H - guideH) * 0.5f;
+
+    SpriteDraw guide{};
+    guide.x = guideX;
+    guide.y = guideY;
+    guide.w = guideW;
+    guide.h = guideH;
+    guide.rotRad = 0.0f;
+    guide.r = 1.0f;
+    guide.g = 1.0f;
+    guide.b = 1.0f;
+    guide.a = 1.0f;
+    r2d.submit(m_guideTex, guide);
   }
 
   (void)r2d.endFrame(vk, fbW, fbH);

@@ -9,21 +9,21 @@ struct Window
   u32 width = 1280;
   u32 height = 720;
 
-  // framebuffer (retina: pode ser diferente de width/height)
+  
   u32 fbWidth = 1280;
   u32 fbHeight = 720;
 
-  // flag de resize
+  
   bool resized = false;
 
-  // -------------------------
-  // Mouse (framebuffer coords)
-  // -------------------------
-  double cursorX = 0.0; // window coords
-  double cursorY = 0.0; // window coords
+  
+  
+  
+  double cursorX = 0.0; 
+  double cursorY = 0.0; 
 
-  float cursorFbX = 0.0f; // framebuffer coords
-  float cursorFbY = 0.0f; // framebuffer coords
+  float cursorFbX = 0.0f; 
+  float cursorFbY = 0.0f; 
 
   bool mouseBtn[8] = {};
   bool mousePrev[8] = {};
@@ -34,14 +34,14 @@ struct Window
 
   bool keyDown(int key) const;
 
-  // retorna framebuffer size atual (pixels reais)
+  
   void getFramebufferSize(u32 &outW, u32 &outH) const;
 
-  // mouse helpers (framebuffer coords, retina-safe)
+  
   void getMousePosFb(float &outX, float &outY) const;
   bool mouseDown(int button) const;
-  bool mousePressed(int button) const;  // down now, was up
-  bool mouseReleased(int button) const; // up now, was down
+  bool mousePressed(int button) const;  
+  bool mouseReleased(int button) const; 
 
   VkSurfaceKHR createSurface(VkInstance instance) const;
 

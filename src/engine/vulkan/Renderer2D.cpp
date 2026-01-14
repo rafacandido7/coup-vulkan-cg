@@ -106,7 +106,7 @@ struct Push {
   float screen[4];
 };
 
-} // namespace
+} 
 
 void Renderer2D::createSwap(VulkanContext &vk, uint32_t width,
                             uint32_t height) {
